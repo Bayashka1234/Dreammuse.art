@@ -125,7 +125,7 @@
         
         async function sendMessage() {
             const message = messageInput.value.trim();
-            if (!message) return;
+            if (!message || sendButton.disabled) return;
             
             messageInput.value = '';
             sendButton.disabled = true;
