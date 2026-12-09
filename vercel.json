@@ -1,4 +1,8 @@
 {
+  "rewrites": [
+    { "source": "/graph", "destination": "/pages/graph/index.html" },
+    { "source": "/codex", "destination": "/pages/codex/index.html" }
+  ],
   "functions": {
     "api/chat.js": {
       "maxDuration": 60
