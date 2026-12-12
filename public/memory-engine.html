@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#03050a">
+  <meta name="description" content="The Memory Engine — an interactive audiovisual work where a visitor's gesture becomes part of a living constellation.">
+  <title>Dream the Muse · The Memory Engine</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --gold: #e7cd91;
+      --mint: #a0e9d8;
+      --paper: #eff3f2;
+      --muted: #9aa8ad;
+      --line: rgba(224, 235, 239, .2);
+      --void: #03050a;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--void);
+      color: var(--paper);
+      font: 14px/1.5 Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    body::before {
+      position: fixed;
+      z-index: 1;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 50%, transparent 20%, rgba(3, 5, 10, .42) 100%),
+        linear-gradient(180deg, rgba(3, 5, 10, .6), transparent 25%, transparent 68%, rgba(3, 5, 10, .75));
+      content: "";
+      pointer-events: none;
+    }
+
+    button, summary { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+
+    #sky {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .topbar {
+      position: fixed;
+      z-index: 2;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: clamp(18px, 3vw, 40px);
+      pointer-events: none;
+    }
+
+    .wordmark, .coordinates {
+      display: grid;
+      gap: 5px;
+      text-transform: uppercase;
+      letter-spacing: .2em;
+      font-size: 9px;
+    }
+
+    .wordmark strong { font-size: 11px; font-weight: 600; letter-spacing: .25em; }
+    .wordmark span, .coordinates span { color: rgba(220, 232, 236, .58); }
+    .coordinates { text-align: right; }
+    .coordinates b { color: var(--gold); font-size: 10px; font-weight: 500; letter-spacing: .23em; }
+
+    .tools {
+      position: fixed;
+      z-index: 5;
+      top: clamp(72px, 10vh, 104px);
+      left: clamp(16px, 3vw, 40px);
+      display: flex;
+      gap: 9px;
+    }
+
+    .tool, .about summary {
+      min-height: 36px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(5, 10, 15, .55);
+      color: rgba(239, 243, 242, .85);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      font-size: 9px;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      transition: border-color .2s, color .2s, background .2s;
+    }
+
+    .tool:hover, .about summary:hover { border-color: rgba(231, 205, 145, .7); color: var(--gold); }
+    #sound[aria-pressed="true"] { border-color: rgba(160, 233, 216, .65); color: var(--mint); }
+    .about { position: relative; }
+
+    .about summary { display: block; list-style: none; }
+    .about summary::-webkit-details-marker { display: none; }
+
+    .about-copy {
+      position: absolute;
+      top: 46px;
+      left: 0;
+      width: min(390px, calc(100vw - 32px));
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(5, 10, 15, .91);
+      box-shadow: 0 18px 70px rgba(0, 0, 0, .35);
+      color: #c5d0d2;
+      backdrop-filter: blur(18px);
+      font: 14px/1.7 Georgia, "Times New Roman", serif;
+    }
+
+    .about-copy p { margin: 0; }
+    .about-copy p + p { margin-top: 12px; }
+    .about-copy strong { color: var(--gold); font: 9px/1.5 Inter, "Segoe UI", Arial, sans-serif; letter-spacing: .2em; text-transform: uppercase; }
+
+    #welcome {
+      position: fixed;
+      z-index: 3;
+      inset: 0;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      padding: 30px 24px;
+      background: radial-gradient(ellipse at 50% 52%, rgba(8, 15, 22, .82), transparent 58%);
+      text-align: center;
+      transition: opacity 1s, visibility 1s;
+      pointer-events: auto;
+    }
+
+    body.show-description #welcome,
+    body.started #welcome,
+    body.started #description { visibility: hidden; opacity: 0; pointer-events: none; }
+    #description {
+      position: fixed;
+      z-index: 4;
+      inset: 0;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      padding: 32px 24px;
+      background: radial-gradient(ellipse at 50% 52%, rgba(8, 15, 22, .9), transparent 66%);
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .8s, visibility .8s;
+    }
+
+    body.show-description #description { opacity: 1; visibility: visible; pointer-events: auto; }
+    #description h2 { max-width: 760px; margin: 0; font: 400 clamp(30px, 5vw, 64px)/1.08 Georgia, "Times New Roman", serif; letter-spacing: -.025em; }
+    .description-copy { max-width: 640px; margin: 22px 0 26px; color: #c6d0d3; font: clamp(14px, 1.65vw, 17px)/1.7 Georgia, "Times New Roman", serif; }
+    .description-copy p { margin: 0 0 12px; }
+    .description-copy em { color: var(--gold); }
+    #begin, #enter-sky {
+      min-height: 48px;
+      padding: 0 24px;
+      border: 1px solid rgba(231, 205, 145, .72);
+      border-radius: 999px;
+      background: rgba(12, 19, 25, .75);
+      color: var(--gold);
+      cursor: pointer;
+      font-size: 9px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      transition: transform .2s, background .2s;
+    }
+
+    #begin:hover, #enter-sky:hover { transform: translateY(-2px); background: rgba(231, 205, 145, .12); }
+    .eyebrow { margin: 0 0 24px; color: var(--gold); font-size: 9px; letter-spacing: .32em; text-transform: uppercase; }
+
+    #welcome h1 {
+      margin: 0;
+      font: 400 clamp(54px, 10vw, 132px)/.86 Georgia, "Times New Roman", serif;
+      letter-spacing: -.055em;
+      text-transform: uppercase;
+    }
+
+    #welcome h1 span { display: block; margin-top: 15px; color: var(--mint); font-size: .45em; letter-spacing: .34em; }
+    .welcome-copy { max-width: 500px; margin: 28px 0 25px; color: #c6d0d3; font: clamp(15px, 2vw, 19px)/1.6 Georgia, "Times New Roman", serif; }
+
+    .gesture-note { margin: 18px 0 0; color: rgba(220, 232, 236, .55); font-size: 9px; letter-spacing: .17em; text-transform: uppercase; }
+
+    .readout {
+      position: fixed;
+      z-index: 2;
+      right: clamp(16px, 3vw, 40px);
+      bottom: clamp(22px, 4vh, 42px);
+      display: flex;
+      align-items: flex-end;
+      gap: clamp(22px, 5vw, 64px);
+      pointer-events: none;
+    }
+
+    .stat { display: grid; gap: 5px; }
+    .stat strong { color: var(--paper); font: 400 24px/1 Georgia, "Times New Roman", serif; }
+    .stat span { color: rgba(220, 232, 236, .55); font-size: 8px; letter-spacing: .18em; text-transform: uppercase; }
+
+    #message {
+      position: fixed;
+      z-index: 2;
+      left: 50%;
+      bottom: clamp(24px, 4.5vh, 48px);
+      max-width: calc(100% - 32px);
+      transform: translateX(-50%);
+      color: rgba(231, 205, 145, .88);
+      font: 11px/1.5 Georgia, "Times New Roman", serif;
+      letter-spacing: .12em;
+      text-align: center;
+      transition: opacity .6s;
+      pointer-events: none;
+    }
+
+    body.started #message { bottom: clamp(58px, 9vh, 88px); }
+    #reset {
+      position: fixed;
+      z-index: 5;
+      right: clamp(16px, 3vw, 40px);
+      top: clamp(72px, 10vh, 104px);
+      min-height: 36px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(5, 10, 15, .55);
+      color: rgba(239, 243, 242, .78);
+      cursor: pointer;
+      font-size: 9px;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      backdrop-filter: blur(12px);
+    }
+
+    #reset:hover { border-color: rgba(231, 205, 145, .7); color: var(--gold); }
+    #audio { display: none; }
+
+    @media (max-width: 620px) {
+      .topbar { padding: 16px; }
+      .wordmark, .coordinates { font-size: 8px; }
+      .wordmark strong, .coordinates b { font-size: 9px; }
+      .tools { top: 70px; left: 16px; gap: 6px; }
+      .tool, .about summary, #reset { min-height: 32px; padding: 7px 10px; font-size: 8px; }
+      #reset { top: 70px; right: 16px; }
+      #welcome h1 { font-size: clamp(50px, 15vw, 84px); }
+      .welcome-copy { max-width: 340px; margin: 22px 0; }
+      .readout { right: 16px; bottom: 17px; gap: 17px; }
+      .stat strong { font-size: 20px; }
+      .stat span { font-size: 7px; }
+      #message { bottom: 66px; width: calc(100% - 36px); font-size: 10px; }
+      body.started #message { bottom: 65px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky" aria-label="Interactive field of stars. Drag or touch to create a constellation."></canvas>
+  <header class="topbar">
+    <div class="wordmark"><strong>DREAM THE MUSE</strong><span>387 · 1052 · ∞</span></div>
+    <div class="coordinates"><b>AN INTERACTIVE WORK</b><span>MEMORY ENGINE · 01 / ∞</span></div>
+  </header>
+  <div class="tools">
+    <button class="tool" id="sound" type="button" aria-pressed="false">Sound off</button>
+    <details class="about">
+      <summary>About the work</summary>
+      <div class="about-copy">
+        <p><strong>Artist statement</strong></p>
+        <p><em>The Memory Engine</em> is an interactive audiovisual work about memory as a force that shapes a living universe. Visitors draw a trace across a field of stars; each gesture transforms into a constellation and changes the light around a singularity.</p>
+        <p>Instead of observing a finished cosmos, the visitor leaves a mark inside it. The work asks what deserves to be remembered—and what a universe can become when memory takes form. Traces remain in the browser for this visit only; the page does not save or upload them.</p>
+        <p><strong>How to experience</strong><br>Touch or drag anywhere in the sky. Release to turn your line into starlight. Add more traces to reshape the constellation.</p>
+      </div>
+    </details>
+    <a class="tool" href="memory-engine-card.html">Jury card</a>
+  </div>
+  <button id="reset" type="button">Reset sky</button>
+  <section id="welcome" aria-labelledby="title">
+    <p class="eyebrow">DREAM THE MUSE · A LIVING COSMOS</p>
+    <h1 id="title">The Memory<span>Engine</span></h1>
+    <p class="welcome-copy">What will you leave in the universe? Draw a line. Give a memory its own stars.</p>
+    <button id="begin" type="button">Continue <span aria-hidden="true">↗</span></button>
+    <p class="gesture-note">Touch or drag to draw · release to remember</p>
+  </section>
+  <section id="description" aria-labelledby="description-title">
+    <p class="eyebrow">THE EXPERIENCE · 387 → 1052 → ∞</p>
+    <h2 id="description-title">A gesture becomes a universe.</h2>
+    <div class="description-copy">
+      <p><em>The Memory Engine</em> is an interactive audiovisual work about memory as a force that shapes a living cosmos. Draw a trace across the star field; your movement becomes a constellation and shifts the light around a singularity.</p>
+      <p>Rather than observe a finished universe, you leave a mark inside it. Your traces remain in the browser for this visit only; the page does not save or upload them.</p>
+    </div>
+    <button id="enter-sky" type="button">Enter the sky <span aria-hidden="true">↗</span></button>
+    <p class="gesture-note">Touch or drag anywhere · release to turn your line into starlight</p>
+  </section>
+  <p id="message" aria-live="polite">A quiet sky is waiting for its first memory.</p>
+  <div class="readout" aria-label="Current sky">
+    <div class="stat"><strong id="memory-count">00</strong><span>Memories</span></div>
+    <div class="stat"><strong id="star-count">000</strong><span>Stars awakened</span></div>
+  </div>
+  <audio id="audio" src="lex-aeterna.mp3" preload="metadata"></audio>
+  <script>
+    (() => {
+      const canvas = document.getElementById("sky");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const audio = document.getElementById("audio");
+      const soundButton = document.getElementById("sound");
+      const message = document.getElementById("message");
+      const memoryCount = document.getElementById("memory-count");
+      const starCount = document.getElementById("star-count");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const colors = ["#e8ce92", "#a3e8d8", "#cad7ff", "#f0a98d"];
+      const stars = [];
+      const memories = [];
+      const particles = [];
+      let width = 0;
+      let height = 0;
+      let pixelRatio = 1;
+      let pointer = { x: 0.5, y: 0.5 };
+      let activeTrace = null;
+      let started = false;
+      let lastTime = 0;
+      let elapsed = 0;
+      let messageUntil = 0;
+
+      let seed = 3871052;
+      function random() {
+        seed = (1664525 * seed + 1013904223) >>> 0;
+        return seed / 4294967296;
+      }
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+        ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        stars.length = 0;
+        const count = Math.min(reducedMotion ? 180 : 420, Math.floor(width * height / 3000));
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: random(),
+            y: random(),
+            radius: .35 + random() * 1.25,
+            phase: random() * Math.PI * 2,
+            glow: random()
+          });
+        }
+      }
+
+      function setMessage(text, duration = 4200) {
+        message.textContent = text;
+        message.style.opacity = "1";
+        messageUntil = elapsed + duration;
+      }
+
+      function updateCounters() {
+        memoryCount.textContent = String(memories.length).padStart(2, "0");
+        const count = memories.reduce((total, memory) => total + memory.points.length, 0);
+        starCount.textContent = String(count).padStart(3, "0");
+      }
+
+      function beginExperience() {
+        started = true;
+        document.body.classList.remove("show-description");
+        document.body.classList.add("started");
+      }
+
+      function pointFromEvent(event) {
+        return { x: event.clientX / width, y: event.clientY / height };
+      }
+
+      function distance(a, b) {
+        return Math.hypot((a.x - b.x) * width, (a.y - b.y) * height);
+      }
+
+      function pointerDown(event) {
+        if (event.button !== undefined && event.button !== 0) return;
+        beginExperience();
+        canvas.setPointerCapture(event.pointerId);
+        pointer = pointFromEvent(event);
+        activeTrace = [pointer];
+        event.preventDefault();
+      }
+
+      function pointerMove(event) {
+        pointer = pointFromEvent(event);
+        if (!activeTrace) return;
+        const next = pointFromEvent(event);
+        if (distance(activeTrace[activeTrace.length - 1], next) > 5) activeTrace.push(next);
+        event.preventDefault();
+      }
+
+      function createTapConstellation(origin) {
+        const points = [];
+        for (let i = 0; i < 9; i++) {
+          const angle = i * 2.399 + random() * .28;
+          const radius = .012 + random() * .042;
+          points.push({
+            x: Math.max(.02, Math.min(.98, origin.x + Math.cos(angle) * radius * height / width)),
+            y: Math.max(.02, Math.min(.98, origin.y + Math.sin(angle) * radius))
+          });
+        }
+        return points;
+      }
+
+      function addBurst(points, color) {
+        const stride = Math.max(1, Math.floor(points.length / 28));
+        for (let i = 0; i < points.length; i += stride) {
+          const point = points[i];
+          const amount = reducedMotion ? 2 : 5;
+          for (let j = 0; j < amount; j++) {
+            const angle = random() * Math.PI * 2;
+            const speed = 10 + random() * 34;
+            particles.push({
+              x: point.x * width,
+              y: point.y * height,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              life: .65 + random() * .8,
+              age: 0,
+              color
+            });
+          }
+        }
+      }
+
+      function finishTrace() {
+        if (!activeTrace) return;
+        const origin = activeTrace[0];
+        const points = activeTrace.length < 3 ? createTapConstellation(origin) : activeTrace.slice();
+        const color = colors[memories.length % colors.length];
+        memories.push({ points, color, born: performance.now() });
+        if (memories.length > 12) memories.shift();
+        addBurst(points, color);
+        activeTrace = null;
+        updateCounters();
+        setMessage(memories.length >= 3
+          ? "387 → 1052 → Ω → ∞ · your sky is becoming its own universe"
+          : "Your trace has become starlight · draw another memory");
+      }
+
+      function drawNebula(time) {
+        const cx = width * .5 + (pointer.x - .5) * width * .035;
+        const cy = height * .51 + (pointer.y - .5) * height * .035;
+        const scale = Math.min(width, height);
+        const warmth = memories.length % colors.length;
+        const haze = ctx.createRadialGradient(cx, cy, 0, cx, cy, scale * .64);
+        haze.addColorStop(0, warmth % 2 ? "rgba(58, 110, 117, .17)" : "rgba(111, 79, 45, .17)");
+        haze.addColorStop(.42, "rgba(41, 58, 82, .09)");
+        haze.addColorStop(1, "rgba(3, 5, 10, 0)");
+        ctx.fillStyle = haze;
+        ctx.fillRect(0, 0, width, height);
+
+        const corePulse = reducedMotion ? 0 : Math.sin(time * .00045) * 2.5;
+        const corona = ctx.createRadialGradient(cx, cy, 1, cx, cy, 90 + corePulse);
+        corona.addColorStop(0, "rgba(1, 2, 4, .98)");
+        corona.addColorStop(.24, "rgba(2, 4, 8, .97)");
+        corona.addColorStop(.34, memories.length % 2 ? "rgba(128, 226, 205, .2)" : "rgba(233, 197, 125, .24)");
+        corona.addColorStop(.51, "rgba(218, 227, 236, .055)");
+        corona.addColorStop(1, "rgba(3, 5, 10, 0)");
+        ctx.fillStyle = corona;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 92 + corePulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(reducedMotion ? -.23 : time * .000025 - .23);
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 49 + i * 11, 13 + i * 3, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = i === 1 ? "rgba(231, 205, 145, .4)" : "rgba(155, 221, 215, .16)";
+          ctx.lineWidth = i === 1 ? 1 : .6;
+          ctx.shadowBlur = i === 1 ? 14 : 6;
+          ctx.shadowColor = i === 1 ? "rgba(231, 205, 145, .4)" : "rgba(155, 221, 215, .25)";
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawStars(time) {
+        for (const star of stars) {
+          const twinkle = reducedMotion ? .72 : .42 + Math.sin(time * .0012 + star.phase) * .28;
+          const x = star.x * width + (pointer.x - .5) * star.glow * 12;
+          const y = star.y * height + (pointer.y - .5) * star.glow * 12;
+          ctx.beginPath();
+          ctx.arc(x, y, star.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(218, 230, 238, ${Math.max(.12, twinkle)})`;
+          ctx.fill();
+          if (star.glow > .97) {
+            ctx.beginPath();
+            ctx.arc(x, y, star.radius * 5, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(190, 218, 230, ${twinkle * .035})`;
+            ctx.fill();
+          }
+        }
+      }
+
+      function drawMemory(memory, time) {
+        const points = memory.points;
+        if (points.length < 2) return;
+        const age = Math.max(0, time - memory.born);
+        const pulse = reducedMotion ? .75 : .68 + Math.sin(time * .002 + memory.born) * .12;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(points[0].x * width, points[0].y * height);
+        for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x * width, points[i].y * height);
+        ctx.strokeStyle = memory.color;
+        ctx.globalAlpha = Math.min(.82, .48 + age * .0001) * pulse;
+        ctx.lineWidth = 1.1;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = memory.color;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        const stride = Math.max(1, Math.floor(points.length / 48));
+        for (let i = 0; i < points.length; i += stride) {
+          const point = points[i];
+          const radius = i === 0 || i >= points.length - 1 ? 2.4 : 1.45;
+          ctx.beginPath();
+          ctx.arc(point.x * width, point.y * height, radius, 0, Math.PI * 2);
+          ctx.fillStyle = memory.color;
+          ctx.globalAlpha = Math.min(1, .6 + pulse * .35);
+          ctx.shadowBlur = 16;
+          ctx.shadowColor = memory.color;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawActiveTrace() {
+        if (!activeTrace || activeTrace.length < 2) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(activeTrace[0].x * width, activeTrace[0].y * height);
+        for (let i = 1; i < activeTrace.length; i++) ctx.lineTo(activeTrace[i].x * width, activeTrace[i].y * height);
+        ctx.strokeStyle = "#f4e7c4";
+        ctx.lineWidth = 1.5;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = "#e7cd91";
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawParticles(dt) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const particle = particles[i];
+          particle.age += dt;
+          if (particle.age >= particle.life) {
+            particles.splice(i, 1);
+            continue;
+          }
+          particle.x += particle.vx * dt;
+          particle.y += particle.vy * dt;
+          particle.vx *= .985;
+          particle.vy *= .985;
+          ctx.globalAlpha = 1 - particle.age / particle.life;
+          ctx.fillStyle = particle.color;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = particle.color;
+          ctx.fillRect(particle.x, particle.y, 1.5, 1.5);
+        }
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+      }
+
+      function render(time) {
+        const dt = Math.min(.04, Math.max(0, (time - lastTime) / 1000));
+        lastTime = time;
+        elapsed += dt;
+        ctx.fillStyle = "#03050a";
+        ctx.fillRect(0, 0, width, height);
+        drawNebula(time);
+        drawStars(time);
+        for (const memory of memories) drawMemory(memory, time);
+        drawActiveTrace();
+        drawParticles(dt);
+        if (messageUntil && elapsed > messageUntil && started) message.style.opacity = "0";
+        requestAnimationFrame(render);
+      }
+
+      document.getElementById("begin").addEventListener("click", () => {
+        document.body.classList.add("show-description");
+        document.getElementById("enter-sky").focus();
+      });
+      document.getElementById("enter-sky").addEventListener("click", beginExperience);
+      document.getElementById("reset").addEventListener("click", () => {
+        memories.length = 0;
+        particles.length = 0;
+        activeTrace = null;
+        updateCounters();
+        setMessage("A new sky is waiting for its first memory.");
+      });
+
+      soundButton.addEventListener("click", async () => {
+        if (audio.paused) {
+          try {
+            await audio.play();
+            soundButton.textContent = "Sound on";
+            soundButton.setAttribute("aria-pressed", "true");
+          } catch (error) {
+            setMessage("Soundtrack could not start: " + error.message, 7000);
+          }
+        } else {
+          audio.pause();
+          soundButton.textContent = "Sound off";
+          soundButton.setAttribute("aria-pressed", "false");
+        }
+      });
+
+      audio.addEventListener("ended", () => {
+        soundButton.textContent = "Sound off";
+        soundButton.setAttribute("aria-pressed", "false");
+      });
+      audio.addEventListener("error", () => setMessage("LEX AETERNA could not be loaded. The sky still responds to your gesture.", 7000));
+      canvas.addEventListener("pointerdown", pointerDown);
+      canvas.addEventListener("pointermove", pointerMove);
+      canvas.addEventListener("pointerup", finishTrace);
+      canvas.addEventListener("pointercancel", finishTrace);
+      window.addEventListener("resize", resize);
+      resize();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

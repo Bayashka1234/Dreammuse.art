@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#030508">
+  <meta name="description" content="English jury card for The Memory Engine, an interactive audiovisual work by Darya Bayandina.">
+  <title>Dream the Muse · The Memory Engine — Jury Card</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --void: #030508;
+      --panel: #090f14;
+      --paper: #eff3f2;
+      --muted: #a4b0b4;
+      --gold: #e7cd91;
+      --mint: #a0e9d8;
+      --line: rgba(224, 235, 239, .16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--paper);
+      background:
+        radial-gradient(ellipse at 82% 10%, rgba(77, 123, 123, .14), transparent 34rem),
+        radial-gradient(ellipse at 10% 55%, rgba(174, 123, 61, .08), transparent 30rem),
+        var(--void);
+      font: 15px/1.65 Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    a { color: inherit; }
+    a:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+
+    .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 38px 0 64px; }
+    .masthead { display: flex; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 9px; letter-spacing: .22em; text-transform: uppercase; }
+    .masthead strong { color: var(--gold); font-weight: 500; }
+    .hero { display: grid; grid-template-columns: 1fr minmax(280px, 430px); align-items: end; gap: 48px; padding: clamp(70px, 12vh, 132px) 0 42px; }
+    .eyebrow { margin: 0 0 18px; color: var(--gold); font-size: 9px; letter-spacing: .3em; text-transform: uppercase; }
+    h1 { margin: 0; font: 400 clamp(58px, 9.5vw, 122px)/.8 Georgia, "Times New Roman", serif; letter-spacing: -.065em; }
+    h1 span { display: block; margin: 18px 0 0 .45em; color: var(--mint); font-size: .43em; letter-spacing: .31em; text-transform: uppercase; }
+    .logline { margin: 0; padding: 0 0 5px 22px; border-left: 1px solid var(--gold); color: #d3dddf; font: clamp(18px, 2.4vw, 25px)/1.45 Georgia, "Times New Roman", serif; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 36px; }
+    .action { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 0 17px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; transition: .2s ease; }
+    .action.primary { border-color: var(--gold); background: var(--gold); color: #090d0d; }
+    .action:hover { border-color: var(--mint); color: var(--mint); }
+    .action.primary:hover { background: #f0dda9; color: #090d0d; }
+    .film { overflow: hidden; margin: 0 0 54px; border: 1px solid var(--line); border-radius: 14px; background: #010204; box-shadow: 0 24px 80px rgba(0, 0, 0, .35); }
+    .film video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #010204; }
+    .film figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 11px 15px; color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+    .section-label { margin: 0 0 14px; color: var(--gold); font-size: 9px; letter-spacing: .24em; text-transform: uppercase; }
+    .description { max-width: 860px; margin: 0 0 48px; color: #d0d9db; font: 20px/1.7 Georgia, "Times New Roman", serif; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; border: 1px solid var(--line); background: var(--line); }
+    .cell { min-height: 172px; padding: 23px; background: rgba(7, 12, 16, .9); }
+    .cell h2 { margin: 0 0 12px; color: var(--mint); font-size: 9px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; }
+    .cell p { margin: 0; color: var(--muted); font-size: 13px; }
+    .statement { display: grid; grid-template-columns: 200px 1fr; gap: 32px; padding: 48px 0; border-bottom: 1px solid var(--line); }
+    .statement h2 { margin: 0; color: var(--gold); font-size: 9px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; }
+    .statement p { max-width: 760px; margin: 0; color: #d0d9db; font: 18px/1.7 Georgia, "Times New Roman", serif; }
+    .credits { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; padding: 22px 0 0; color: var(--muted); font-size: 10px; letter-spacing: .08em; }
+    .credits strong { color: var(--paper); font-weight: 500; }
+    @media (max-width: 720px) {
+      .page { width: calc(100% - 28px); padding-top: 22px; }
+      .masthead { font-size: 8px; }
+      .hero { grid-template-columns: 1fr; gap: 30px; padding: 86px 0 30px; }
+      .logline { max-width: 510px; }
+      .film { margin-bottom: 38px; }
+      .film figcaption { flex-direction: column; }
+      .description { font-size: 18px; }
+      .grid { grid-template-columns: 1fr; }
+      .cell { min-height: auto; }
+      .statement { grid-template-columns: 1fr; gap: 15px; padding: 34px 0; }
+      .statement p { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <strong>DREAM THE MUSE</strong>
+      <span>Chroma Awards · Entry Presentation</span>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Interactive audiovisual work · 387 → 1052 → ∞</p>
+        <h1>The Memory<span>Engine</span></h1>
+      </div>
+      <p class="logline">A visitor's gesture becomes a constellation—and changes the sky that remembers it.</p>
+    </section>
+
+    <nav class="actions" aria-label="Project links">
+      <a class="action primary" href="memory-engine.html">Enter the experience ↗</a>
+      <a class="action" href="#trailer">Watch the teaser ↓</a>
+    </nav>
+
+    <figure class="film" id="trailer">
+      <video controls playsinline preload="metadata" poster="memory-engine-teaser-poster.jpg">
+        <source src="memory-engine-teaser.mp4" type="video/mp4">
+        Your browser does not support embedded video. Use the download link below.
+      </video>
+      <figcaption>
+        <span>The Memory Engine · teaser</span>
+        <a href="memory-engine-teaser.mp4" download>Download the video</a>
+      </figcaption>
+    </figure>
+
+    <section aria-labelledby="description-heading">
+      <p class="section-label" id="description-heading">Short description</p>
+      <p class="description">The Memory Engine is an interactive audiovisual work about memory as a force that shapes a living cosmos. Visitors draw traces across a field of stars; each gesture transforms into a constellation and shifts the light around a central singularity. Rather than observe a finished universe, the visitor leaves a mark inside it. The experience has no score or fixed objective: exploration is the mechanic. Traces exist in the browser for the current visit only; the page does not save or upload them.</p>
+    </section>
+
+    <section class="grid" aria-label="Project details">
+      <article class="cell">
+        <h2>Interaction</h2>
+        <p>Touch or drag through the star field. Release to turn the path into a constellation. Add more traces to reshape the sky.</p>
+      </article>
+      <article class="cell">
+        <h2>Format</h2>
+        <p>Single-page browser experience for desktop and mobile. No installation. Pointer and touch interaction; reduced-motion support.</p>
+      </article>
+      <article class="cell">
+        <h2>Technology</h2>
+        <p>HTML5, CSS, JavaScript, Canvas 2D, and HTML5 audio. The soundtrack is “LEX AETERNA.”</p>
+      </article>
+    </section>
+
+    <section class="statement">
+      <h2>Artist statement</h2>
+      <p>Memory is not an archive in this work; it is a creative force. A line drawn by a visitor becomes light, then a pattern, then part of a larger sky. The Memory Engine turns looking into participation and asks what we choose to leave in the universe. Its ending remains open: every new gesture begins another possible cosmos.</p>
+    </section>
+
+    <footer class="credits">
+      <span>Created by <strong>Darya Bayandina</strong></span>
+      <span>Draft presentation · confirm the current category and submission specifications before entry</span>
+    </footer>
+  </main>
+</body>
+</html>
