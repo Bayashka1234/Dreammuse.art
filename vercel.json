@@ -1,14 +1,17 @@
 {
   "rewrites": [
-    { "source": "/graph", "destination": "/pages/graph/index.html" },
-    { "source": "/codex", "destination": "/pages/codex/index.html" }
+    {
+      "source": "/graph",
+      "destination": "/pages/graph/index.html"
+    },
+    {
+      "source": "/codex",
+      "destination": "/pages/codex/index.html"
+    }
   ],
   "functions": {
     "api/chat.js": {
       "maxDuration": 60
-    },
-    "api/telegram.js": {
-      "maxDuration": 120
     }
   }
 }

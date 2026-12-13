@@ -3,9 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": {
-    "telegram:setup": "node --env-file=.env.telegram scripts/setup-telegram.js"
-  },
   "dependencies": {
     "@vercel/functions": "^3.11.0",
     "@vercel/speed-insights": "^2.0.0"
