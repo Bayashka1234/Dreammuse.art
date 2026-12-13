@@ -1,64 +1,704 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#07120f">
-<title>Reality-1 · Dream the Muse</title>
-<style>
-:root{color-scheme:dark;--bg:#07120f;--panel:#10241c;--text:#e5eee7;--accent:#82e8b9;--gold:#e6c780;--border:#416452}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#163e2c,transparent 65%),var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}body::after{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,#000 3px 4px);opacity:.08}main,header,footer{width:min(1000px,calc(100% - 32px));margin:auto}header{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;padding:24px 0}a{color:var(--accent)}nav{display:flex;gap:20px}h1{font:clamp(3rem,12vw,7rem)/1 Georgia,serif;margin:48px 0 20px;color:var(--gold)}h2{font-size:1.2rem}button,input{font:inherit}button,.button{display:inline-block;padding:12px 16px;border:1px solid var(--border);border-radius:10px;color:var(--text);background:var(--panel);cursor:pointer;text-decoration:none;min-height:44px}input{width:100%;min-width:0;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text)}:focus-visible{outline:3px solid var(--gold);outline-offset:4px}.skip{position:absolute;left:16px;top:-100px;background:var(--bg);padding:12px;z-index:20}.skip:focus{top:12px}.intro{max-width:680px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;margin-top:32px}.panel{min-width:0;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-right:10px;animation:pulse .491803s ease-in-out infinite alternate}#messages{height:360px;overflow:auto;padding:4px}.message{padding:12px;margin:12px 0;background:var(--bg);border-left:2px solid var(--accent);white-space:pre-wrap;overflow-wrap:anywhere}.message.user{border-color:var(--gold)}.label{display:block;font-size:.8rem;color:var(--gold);margin-bottom:4px}.input-row{display:flex;gap:10px;margin:16px 0}.commands{display:flex;flex-wrap:wrap;gap:8px}.small{font-size:.85rem;color:#b9c9bf}progress{width:100%;accent-color:var(--accent)}#archive{margin-top:24px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{padding:16px;border:1px solid var(--border);border-radius:10px;overflow-wrap:anywhere}.card.found{border-color:var(--gold)}.card h3{font-size:1rem;margin:8px 0}.sleep{--accent:#e6c780;--border:#76603c;background:#171309}.sleep #terminal{animation:breath 6s ease-in-out infinite}.sleep .dot{animation-duration:4s}.tear{animation:tear .24s ease-out}.actions{display:flex;flex-wrap:wrap;gap:10px}dialog{width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:24px}dialog::backdrop{background:#000b}dialog[open]{animation:appear .18s ease-out}footer{padding:32px 0} @keyframes pulse{from{opacity:.45}to{opacity:1}}@keyframes breath{50%{box-shadow:0 0 35px #e6c78030}}@keyframes tear{30%{transform:translateX(3px)}60%{transform:translateX(-2px)}}@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(max-width:760px){.layout,.grid{grid-template-columns:1fr}}@media(max-width:420px){.input-row{flex-direction:column}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050807">
+  <meta name="description" content="DREAM THE MUSE: UNIFIED GENESIS Ω — интерактивный аудиовизуальный портал Дарьи Байандиной.">
+  <title>DREAM THE MUSE · UNIFIED GENESIS Ω</title>
+  <style>
+    :root {
+      --void: #050807;
+      --ink: #090d0b;
+      --emerald: #70e1ad;
+      --emerald-deep: #123b2c;
+      --gold: #d8bd79;
+      --paper: #e9eee8;
+      --muted: #9aa59e;
+      --line: rgba(216, 189, 121, .18);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--paper);
+      background:
+        radial-gradient(circle at 72% 12%, rgba(37, 112, 79, .12), transparent 24rem),
+        radial-gradient(circle at 20% 70%, rgba(216, 189, 121, .055), transparent 28rem),
+        var(--void);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      opacity: .11;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.38'/%3E%3C/svg%3E");
+    }
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
+
+    #field {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      width: 100%;
+      height: 100%;
+      opacity: .8;
+      pointer-events: none;
+    }
+
+    .shell { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
+    .nav {
+      position: fixed;
+      z-index: 20;
+      top: 18px;
+      left: 50%;
+      width: min(1180px, calc(100% - 36px));
+      height: 66px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px 0 22px;
+      border: 1px solid rgba(216, 189, 121, .12);
+      border-radius: 999px;
+      background: rgba(5, 8, 7, .68);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: .22em;
+      font-weight: 700;
+    }
+    .mark-symbol {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      color: var(--gold);
+      font-family: Georgia, serif;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-links a {
+      padding: 11px 13px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--paper); }
+
+    .sound-button, .ascend-button, .ghost-button {
+      border: 1px solid var(--line);
+      color: var(--paper);
+      background: rgba(9, 13, 11, .72);
+      min-height: 44px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      font-size: 11px;
+      transition: .25s ease;
+    }
+    .sound-button { padding: 0 16px; }
+    .sound-button[aria-pressed="true"] {
+      border-color: rgba(112, 225, 173, .55);
+      color: var(--emerald);
+    }
+
+    .hero {
+      min-height: 100svh;
+      display: grid;
+      align-items: end;
+      position: relative;
+      padding: 168px 0 74px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      align-items: end;
+      gap: 50px;
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 26px;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: .28em;
+      font-size: 11px;
+    }
+    .eyebrow::before { content: ""; width: 42px; height: 1px; background: var(--gold); }
+    h1 {
+      margin: 0;
+      max-width: 900px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(66px, 10vw, 148px);
+      font-weight: 400;
+      line-height: .78;
+      letter-spacing: -.075em;
+    }
+    h1 span {
+      display: block;
+      margin: 20px 0 0 .55em;
+      color: var(--emerald);
+      font-size: .23em;
+      line-height: 1;
+      letter-spacing: .38em;
+      text-transform: uppercase;
+    }
+    .hero-copy {
+      padding: 26px 0 6px;
+      border-top: 1px solid var(--line);
+    }
+    .hero-copy p {
+      margin: 0 0 24px;
+      color: #bac3bd;
+      font-family: Georgia, serif;
+      font-size: 18px;
+      line-height: 1.55;
+    }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .ascend-button, .ghost-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 18px;
+      text-decoration: none;
+    }
+    .ascend-button {
+      border-color: var(--gold);
+      background: var(--gold);
+      color: #0a0d0b;
+    }
+    .ascend-button:hover { background: #ead6a2; box-shadow: 0 12px 50px rgba(216, 189, 121, .12); }
+    .ghost-button:hover { border-color: var(--emerald); color: var(--emerald); }
+
+    .sequence {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-block: 1px solid var(--line);
+    }
+    .sequence div {
+      padding: 22px 26px;
+      border-right: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    .sequence div:last-child { border-right: 0; }
+    .sequence strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--gold);
+      font-family: Georgia, serif;
+      font-size: 30px;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .section { padding: 150px 0; }
+    .section-heading {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 40px;
+      align-items: start;
+      margin-bottom: 64px;
+    }
+    .section-index {
+      color: var(--gold);
+      font-size: 11px;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+    .section-heading h2 {
+      margin: 0;
+      max-width: 780px;
+      font-family: Georgia, serif;
+      font-size: clamp(42px, 7vw, 82px);
+      line-height: .98;
+      font-weight: 400;
+      letter-spacing: -.045em;
+    }
+
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+    }
+    .pillar {
+      position: relative;
+      min-height: 270px;
+      padding: 28px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: rgba(9, 13, 11, .28);
+      cursor: pointer;
+      overflow: hidden;
+      transition: background .35s, transform .35s;
+    }
+    .pillar-link { display: block; color: inherit; text-decoration: none; }
+    .pillar::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      right: -110px;
+      bottom: -130px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      opacity: 0;
+      transition: .35s;
+    }
+    .pillar:hover, .pillar.active {
+      background: rgba(18, 59, 44, .38);
+      transform: translateY(-4px);
+    }
+    .pillar:hover::after, .pillar.active::after { opacity: .42; transform: scale(1.2); }
+    .pillar-no {
+      color: var(--gold);
+      font-size: 11px;
+      letter-spacing: .16em;
+    }
+    .pillar h3 {
+      margin: 58px 0 14px;
+      font-family: Georgia, serif;
+      font-size: 26px;
+      font-weight: 400;
+    }
+    .pillar p {
+      margin: 0;
+      max-width: 260px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .portal {
+      min-height: 720px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      margin: 20px 0;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at center, rgba(216, 189, 121, .12), transparent 8%, transparent 19%, rgba(112, 225, 173, .035) 20%, transparent 21%),
+        linear-gradient(145deg, rgba(112, 225, 173, .035), transparent 55%);
+    }
+    .portal::before, .portal::after {
+      content: "";
+      position: absolute;
+      width: 46%;
+      aspect-ratio: 1;
+      border: 1px solid rgba(216, 189, 121, .16);
+      border-radius: 50%;
+      animation: orbit 18s linear infinite;
+    }
+    .portal::after { width: 31%; animation-direction: reverse; animation-duration: 12s; }
+    .portal-core {
+      z-index: 2;
+      text-align: center;
+    }
+    .omega {
+      display: block;
+      margin-bottom: 24px;
+      color: var(--gold);
+      font-family: Georgia, serif;
+      font-size: clamp(140px, 25vw, 330px);
+      line-height: .55;
+      text-shadow: 0 0 70px rgba(216, 189, 121, .12);
+    }
+    .portal-core p {
+      margin: 0 0 28px;
+      color: var(--muted);
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      font-size: 11px;
+    }
+    .portal .ascend-button { position: relative; z-index: 3; }
+    .portal.ascending {
+      background:
+        radial-gradient(circle at center, rgba(255, 235, 168, .34), rgba(216, 189, 121, .12) 13%, rgba(112, 225, 173, .08) 27%, transparent 52%);
+      animation: flash 1.2s ease-out;
+    }
+    .portal.ascending::before, .portal.ascending::after {
+      border-color: rgba(238, 211, 145, .7);
+      box-shadow: 0 0 60px rgba(216, 189, 121, .18);
+    }
+
+    .manifesto {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .manifesto blockquote {
+      margin: 0;
+      color: var(--paper);
+      font-family: Georgia, serif;
+      font-size: clamp(36px, 5vw, 64px);
+      line-height: 1.06;
+      letter-spacing: -.035em;
+    }
+    .manifesto blockquote em { color: var(--emerald); font-style: italic; }
+    .manifesto-copy { padding-top: 12px; }
+    .manifesto-copy p {
+      margin: 0 0 22px;
+      color: #b3beb6;
+      font-size: 16px;
+      line-height: 1.75;
+    }
+    .signature {
+      margin-top: 36px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      color: var(--gold);
+      font-size: 12px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .cta {
+      margin: 20px 0 80px;
+      padding: 90px 48px;
+      border: 1px solid var(--line);
+      text-align: center;
+      background: linear-gradient(135deg, rgba(112, 225, 173, .06), rgba(216, 189, 121, .04));
+    }
+    .cta p {
+      margin: 0 0 18px;
+      color: var(--gold);
+      font-size: 11px;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+    }
+    .cta h2 {
+      margin: 0 auto 34px;
+      max-width: 800px;
+      font-family: Georgia, serif;
+      font-size: clamp(48px, 8vw, 96px);
+      font-weight: 400;
+      line-height: .92;
+      letter-spacing: -.055em;
+    }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 34px 0 42px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+    @keyframes orbit { to { transform: rotate(360deg); } }
+    @keyframes flash { 50% { filter: brightness(1.45); } }
+
+    @media (max-width: 900px) {
+      .nav-links a { display: none; }
+      .hero-grid, .manifesto { grid-template-columns: 1fr; }
+      .hero-grid { gap: 36px; }
+      .hero-copy { max-width: 520px; }
+      .pillars { grid-template-columns: repeat(2, 1fr); }
+      .section-heading { grid-template-columns: 120px 1fr; }
+    }
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 28px, 1180px); }
+      .nav { width: calc(100% - 20px); height: 58px; top: 10px; padding: 0 10px 0 14px; }
+      .mark { letter-spacing: .12em; }
+      .mark-symbol { width: 32px; height: 32px; }
+      .sound-button { padding: 0 12px; }
+      .sound-button span { display: none; }
+      .hero { padding-top: 120px; min-height: 920px; }
+      h1 { font-size: clamp(58px, 20vw, 96px); }
+      h1 span { margin-left: 0; }
+      .sequence { grid-template-columns: 1fr; }
+      .sequence div { border-right: 0; border-bottom: 1px solid var(--line); }
+      .sequence div:last-child { border-bottom: 0; }
+      .section { padding: 110px 0; }
+      .section-heading { grid-template-columns: 1fr; gap: 18px; }
+      .pillars { grid-template-columns: 1fr; }
+      .pillar { min-height: 230px; }
+      .portal { min-height: 520px; }
+      .manifesto { gap: 44px; }
+      .cta { padding: 70px 20px; }
+      footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
-<a class="skip" href="#main">К содержимому</a>
-<header><a href="#main">DREAM THE MUSE</a><nav aria-label="Навигация по вселенной"><a href="/graph">Граф миров</a><a href="/codex">Codex</a><a href="#terminal">Терминал</a><a href="#archive">Архив</a></nav></header>
-<main id="main" tabindex="-1">
-<p>387 → 1052 → ∞ · Художественный протокол</p><h1>Reality-1</h1>
-<p class="intro">Ты — источник сигнала. Архитектор — голос терминала. Настрой резонанс, собери фрагменты 2027 года и оставь место для тишины.</p>
-<div class="actions">
-<a class="button" href="/graph">Открыть граф вселенной</a>
-<a class="button" href="/codex">Открыть CODEX</a>
-<a class="button" href="https://t.me/DreamTheMuseDeploy1052_bot" target="_blank" rel="noopener noreferrer">Telegram-бот</a>
-<a class="button" href="/387-1052-architect.mp4" download>Скачать тизер 387 → 1052</a>
-</div>
-<div class="layout"><section class="panel" id="terminal" aria-labelledby="terminal-title"><h2 id="terminal-title"><span class="dot" aria-hidden="true"></span>Терминал Архитектора</h2>
-<div id="messages" role="log" aria-label="Сообщения терминала" aria-relevant="additions" tabindex="0"></div>
-<form id="form"><label for="input">Сообщение или команда</label><div class="input-row"><input id="input" maxlength="500" required autocomplete="off" aria-describedby="hint"><button type="submit">Передать</button></div></form>
-<div class="commands"><button type="button" data-command="/architect">Ты — Архитектор</button><button type="button" data-command="/sync">/sync</button><button type="button" data-command="/artifact">/artifact</button><button type="button" data-command="/wake">Пробуждение</button></div>
-<p class="small" id="hint">Локальные сюжетные ответы, не ИИ. /help — команды. 387 1052 — режим покоя. Не вводи секреты.</p></section>
-<aside class="panel" aria-labelledby="status-title"><h2 id="status-title">Контур резонанса</h2><p id="mode">Режим: терминал</p><p id="level">Уровень: 1 / 3</p><label for="progress">Сюжетный SYNC</label><progress id="progress" max="3" value="0"></progress><p id="percent">0%</p><p id="count">Артефакты: 0 / 10</p><button id="sound" type="button" aria-pressed="false">Включить звук</button><p id="notice" role="status"></p><button id="reset" type="button">Сбросить прогресс</button><p class="small">Прогресс хранится в этом браузере. Переписка не сохраняется кодом страницы.</p></aside></div>
-<section class="panel" id="archive" aria-labelledby="archive-title"><h2 id="archive-title">Реестр 2027</h2><div class="grid" id="grid"></div></section>
-</main>
-<footer><p class="small">Reality-1 — художественная игра. Синхронизация не является диагностикой. Аудио необязательно; загружается после включения.</p></footer>
-<dialog id="dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description"><h2 id="dialog-title">Сбросить прогресс?</h2><p id="dialog-description">Синхронизация и найденные артефакты в этом браузере будут сброшены. Отменить действие нельзя.</p><form method="dialog" class="actions"><button value="cancel" autofocus>Отмена</button><button value="confirm">Сбросить</button></form></dialog>
-<noscript>Для терминала нужен JavaScript. Ссылка на Telegram доступна без него.</noscript>
-<script>
-'use strict';
-const $=id=>document.getElementById(id);
-const archive=[
-['Билет в Нео-Токио','12.11.2027. Рейс отменён. На обороте: «Первый шаг существует сейчас».'],
-['Аудио-дневник №404','Вместо голоса — дождь. Сохрани этот ритм.'],
-['Протокол изумрудного фильтра','Оставить свет. Убрать лишний шум.'],
-['Список покупок в пустом городе','Молоко. Провод для синтезатора. Новое имя для надежды.'],
-['Фрагмент кода SYNC-0.1','if (lost) { listen(); }'],
-['Золотой Бит','122 BPM. Между ударами осталось место для твоего голоса.'],
-['Фотография из реальности-ноль','Пустая сцена. У микрофона — знакомая тень.'],
-['Золотой ключ 387','В архиве нет замка — только незавершённая мелодия.'],
-['Партитура без последней ноты','Финальный такт оставлен тебе.'],
-['Намёк на Настоящее','Не жди будущего, чтобы начать. Первый звук существует сейчас.']];
-const key='reality1-site-v2';let state={sync:0,found:[]};let sleeping=false;let sound=false;let music=null;let effect=null;
-try{const s=JSON.parse(localStorage.getItem(key));if(s&&typeof s==='object'){state.sync=Number.isInteger(s.sync)?Math.max(0,Math.min(3,s.sync)):0;state.found=Array.isArray(s.found)?[...new Set(s.found.filter(n=>Number.isInteger(n)&&n>=0&&n<archive.length))]:[]}}catch{}
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
-function level(){return Math.min(3,state.sync+1)}
-function add(text,user=false){const box=document.createElement('div');box.className='message'+(user?' user':'');const label=document.createElement('span');label.className='label';label.textContent=user?'Твой сигнал':'Архитектор';const body=document.createElement('span');body.textContent=text;box.append(label,body);$('messages').append(box);while($('messages').children.length>80)$('messages').firstElementChild.remove();$('messages').scrollTop=$('messages').scrollHeight}
-function render(){ $('mode').textContent='Режим: '+(sleeping?'золотой покой':'терминал');$('level').textContent='Уровень: '+level()+' / 3';$('progress').value=state.sync;$('percent').textContent=[0,33,66,100][state.sync]+'%';$('count').textContent='Артефакты: '+state.found.length+' / 10';$('grid').replaceChildren();archive.forEach((a,i)=>{const card=document.createElement('article');const found=state.found.includes(i);card.className='card'+(found?' found':'');const status=document.createElement('span');status.className='small';status.textContent='#'+String(i+1).padStart(3,'0')+' · '+(found?'НАЙДЕН':'НЕ ОТКРЫТ');const title=document.createElement('h3');title.textContent=a[0];const text=document.createElement('p');text.textContent=found?a[1]:'Открой фрагмент в терминале.';card.append(status,title,text);$('grid').append(card)})}
-function play(file){if(!sound||sleeping)return;if(effect)effect.pause();effect=new Audio(file);effect.volume=.25;effect.play().catch(()=>{})}
-function find(){const ids=archive.map((_,i)=>i).filter(i=>!state.found.includes(i));if(!ids.length){add('Архив собран. Все десять фрагментов найдены.');return}const id=ids[Math.floor(Math.random()*ids.length)];state.found.push(id);save();render();add('АРТЕФАКТ '+String(id+1).padStart(3,'0')+': '+archive[id][0]+'\n\n'+archive[id][1]);play('artifact.mp3')}
-function sleep(value){sleeping=value;document.body.classList.toggle('sleep',value);if(effect)effect.pause();if(music)music.volume=value?.05:.15;render()}
-function run(raw){const text=raw.trim().slice(0,500);if(!text)return;const cmd=text.toLowerCase().replace(/\s+/g,' ');add(text,true);if(cmd==='387 1052'||cmd==='/omega'){sleep(true);add('Ω-SLEEP-MODE. Можно остановиться. /wake — возвращение.');return}if(cmd==='/wake'){sleep(false);add('Вектор принят. Терминал снова открыт.');return}if(sleeping){add('Сейчас режим покоя. Введи /wake для возвращения.');return}if(cmd==='/artifact'){find();return}if(cmd==='/sync'){if(state.sync<3){state.sync++;save();render();$('terminal').classList.remove('tear');void $('terminal').offsetWidth;$('terminal').classList.add('tear');add(['','Сигнал найден. Резонанс: 33%.','Контуры проявились. Резонанс: 66%.','Синхронизация завершена. 387 → 1052 → Ω.'][state.sync]);play(state.sync===3?'resonance_evolution.mp3':'sync_dramatic.mp3')}else add('Сюжетная синхронизация уже завершена.')}else if(cmd==='/architect'||cmd==='ты — архитектор'){add('Я — Архитектор, художественный голос Reality-1. Здесь работают локальные сюжетные реплики, без ИИ. Укажи вектор.')}else if(cmd==='/help'){add('/sync — следующий этап\n/artifact — находка\n/status — состояние\n/omega — покой\n/wake — пробуждение')}else if(cmd==='/status'){add('Уровень '+level()+'/3. SYNC '+[0,33,66,100][state.sync]+'%. Артефакты '+state.found.length+'/10. Это локальная игра, не проверка безопасности.')}else{add(['Назови один звук, с которого начнётся твой сегодняшний мир.','Соедини два несочетаемых образа. Между ними может возникнуть история.','Выбери небольшой фрагмент и дай ему форму. Финальная нота — твоя.'][level()-1])}if(state.found.length<10&&Math.random()<.15)find()}
-$('form').addEventListener('submit',e=>{e.preventDefault();const text=$('input').value;$('input').value='';run(text);$('input').focus()});document.querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click',()=>run(b.dataset.command)));
-$('sound').addEventListener('click',async()=>{if(sound){sound=false;if(music)music.pause();if(effect)effect.pause();$('sound').textContent='Включить звук';$('sound').setAttribute('aria-pressed','false');return}if(!music){music=new Audio('1.mp3');music.loop=true}music.volume=sleeping?.05:.15;try{await music.play();sound=true;$('sound').textContent='Выключить звук';$('sound').setAttribute('aria-pressed','true');$('notice').textContent='Звук включён.'}catch{$('notice').textContent='Звук недоступен. Проверь файл 1.mp3. Терминал работает без аудио.'}});
-$('reset').addEventListener('click',()=>{if($('dialog').open)return;$('dialog').returnValue='';$('dialog').showModal()});$('dialog').addEventListener('cancel',()=>{$('dialog').returnValue='cancel'});$('dialog').addEventListener('close',()=>{if($('dialog').returnValue==='confirm'){state={sync:0,found:[]};sleep(false);save();$('messages').replaceChildren();add('Архив открыт заново. Начни с /sync.');$('notice').textContent='Прогресс сброшен.'}$('reset').focus({preventScroll:true})});render();add('ВЕКТОР 105.2 ПРИНЯТ. Архив открыт. Начни с /sync или /artifact.');
-</script>
+  <canvas id="field" aria-hidden="true"></canvas>
+
+  <nav class="nav" aria-label="Основная навигация">
+    <a class="mark" href="#top" aria-label="DREAM THE MUSE — наверх">
+      <span class="mark-symbol">Ω</span>
+      <span>DREAM THE MUSE</span>
+    </a>
+    <div class="nav-links">
+      <a href="#pillars">Пилоны</a>
+      <a href="#ascension">Ascension</a>
+      <a href="#about">О проекте</a>
+      <button class="sound-button" id="sound" type="button" aria-pressed="false"><span>Enable</span> sound</button>
+    </div>
+  </nav>
+
+  <main id="top">
+    <section class="hero shell">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">Аудиовизуальный портал · 2026</p>
+          <h1>DREAM<br>THE MUSE<span>Unified Genesis Ω</span></h1>
+        </div>
+        <div class="hero-copy reveal">
+          <p>Девять живых пилонов памяти и сингулярности. Вход — через движение, касание и внимание.</p>
+          <div class="hero-actions">
+            <button class="ascend-button" type="button" data-ascend>Enter Ω <span aria-hidden="true">↗</span></button>
+            <a class="ghost-button" href="#pillars">Исследовать</a>
+            <a class="ghost-button" href="memory-engine.html">The Memory Engine <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="sequence shell" aria-label="Символический порядок">
+      <div><strong>387</strong>Исток импульса</div>
+      <div><strong>1052</strong>Вектор памяти</div>
+      <div><strong>∞</strong>Открытый контур</div>
+    </div>
+
+    <section class="section shell" id="pillars">
+      <div class="section-heading reveal">
+        <div class="section-index">Система · 01</div>
+        <h2>Девять состояний единого мира</h2>
+      </div>
+      <div class="pillars reveal">
+        <article class="pillar" tabindex="0"><span class="pillar-no">PILLAR 01</span><h3>Motion Memory</h3><p>Движение сохраняет след после того, как тело остановилось.</p></article>
+        <article class="pillar" tabindex="0"><span class="pillar-no">PILLAR 02</span><h3>Sacred Fracture</h3><p>Разлом становится точкой доступа к другой реальности.</p></article>
+        <article class="pillar" tabindex="0"><span class="pillar-no">PILLAR 03</span><h3>Singularity Core</h3><p>Центр притяжения всех визуальных и звуковых потоков.</p></article>
+        <article class="pillar" tabindex="0"><span class="pillar-no">PILLAR 04</span><h3>Vector Array</h3><p>Невидимые направления собираются в изумрудный сигнал.</p></article>
+        <article class="pillar" tabindex="0"><span class="pillar-no">PILLAR 05</span><h3>Singularity Drift</h3><p>Память движется без траектории и без последнего края.</p></article>
+        <a class="pillar pillar-link" href="galactic-flight.html"><span class="pillar-no">PILLAR 06 · GALACTIC FLIGHT</span><h3>Event Horizon</h3><p>Граница не преграда: только мгновение перед трансформацией. <span aria-hidden="true">↗</span></p></a>
+        <article class="pillar" tabindex="0"><span class="pillar-no">PILLAR 07</span><h3>Flight Protocol</h3><p>Полёт начинается с готовности отпустить определённую форму.</p></article>
+        <article class="pillar" tabindex="0"><span class="pillar-no">PILLAR 08</span><h3>Cosmic Odyssey</h3><p>Внутреннее небо расширяется до звуковой вселенной.</p></article>
+        <article class="pillar" tabindex="0"><span class="pillar-no">PILLAR 09</span><h3>Imperium Hub</h3><p>Ворота к кульминации: золото, изумруд и бесконечность.</p></article>
+      </div>
+    </section>
+
+    <section class="portal shell reveal" id="ascension" aria-labelledby="ascension-title">
+      <div class="portal-core">
+        <span class="omega" aria-hidden="true">Ω</span>
+        <p id="ascension-title">Кульминация единого поля</p>
+        <button class="ascend-button" type="button" data-ascend>Enter Ω Ascension</button>
+      </div>
+    </section>
+
+    <section class="section shell" id="about">
+      <div class="manifesto reveal">
+        <blockquote>Ω — не <em>конец</em>. Ω — открытая дверь в следующий контур.</blockquote>
+        <div class="manifesto-copy">
+          <p>DREAM THE MUSE: UNIFIED GENESIS Ω объединяет свет, память, звук и символ в интерактивную среду. Здесь нет заданного счёта и обязательного маршрута — есть только открытая система откликов.</p>
+          <p>Золото обозначает импульс, изумруд — живой сигнал, а тёмное поле — место перед проявлением.</p>
+          <div class="signature">Создание · Дарья Байандина · 2026</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta shell reveal">
+      <p>387 — 1052 — Ω — ∞</p>
+      <h2>Активируй собственный вектор.</h2>
+      <button class="ascend-button" type="button" data-ascend>Initiate signal</button>
+    </section>
+  </main>
+
+  <footer class="shell">
+    <span>DREAM THE MUSE © 2026 · Darya Bayandina</span>
+    <span>Interactive audiovisual universe</span>
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const canvas = document.getElementById('field');
+      const ctx = canvas.getContext('2d');
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let width = 0;
+      let height = 0;
+      let stars = [];
+      let pointerX = 0;
+      let pointerY = 0;
+
+      function resize() {
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        width = innerWidth;
+        height = innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const count = Math.min(120, Math.floor(width * height / 12000));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 1.2 + .15,
+          a: Math.random() * .45 + .12,
+          d: Math.random() * .018 + .004
+        }));
+      }
+
+      function draw(time) {
+        ctx.clearRect(0, 0, width, height);
+        for (const star of stars) {
+          const dx = (pointerX - width / 2) * .008 * star.r;
+          const dy = (pointerY - height / 2) * .008 * star.r;
+          const alpha = star.a * (.65 + Math.sin(time * star.d) * .35);
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(217, 200, 145, ${alpha})`;
+          ctx.arc(star.x + dx, star.y + dy, star.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (!reducedMotion) requestAnimationFrame(draw);
+      }
+
+      addEventListener('resize', resize);
+      addEventListener('pointermove', event => {
+        pointerX = event.clientX;
+        pointerY = event.clientY;
+      }, { passive: true });
+      resize();
+      requestAnimationFrame(draw);
+
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: .12 });
+      document.querySelectorAll('.reveal').forEach(element => observer.observe(element));
+
+      document.querySelectorAll('.pillar').forEach(pillar => {
+        const activate = () => {
+          document.querySelectorAll('.pillar').forEach(item => item.classList.remove('active'));
+          pillar.classList.add('active');
+          pulse(0.16);
+        };
+        pillar.addEventListener('click', activate);
+        pillar.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            activate();
+          }
+        });
+      });
+
+      let audioContext;
+      let masterGain;
+      let oscillators = [];
+      let enabled = false;
+
+      function ensureAudio() {
+        if (!audioContext) {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          masterGain = audioContext.createGain();
+          masterGain.gain.value = 0;
+          masterGain.connect(audioContext.destination);
+        }
+        if (audioContext.state === 'suspended') audioContext.resume();
+      }
+
+      function startDrone() {
+        ensureAudio();
+        if (oscillators.length) return;
+        [55, 82.5, 110].forEach((frequency, index) => {
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          oscillator.type = index === 1 ? 'triangle' : 'sine';
+          oscillator.frequency.value = frequency;
+          gain.gain.value = index === 0 ? .08 : .025;
+          oscillator.connect(gain).connect(masterGain);
+          oscillator.start();
+          oscillators.push(oscillator);
+        });
+      }
+
+      function pulse(amount = .2) {
+        if (!enabled) return;
+        ensureAudio();
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(220, audioContext.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(440, audioContext.currentTime + .18);
+        gain.gain.setValueAtTime(amount, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + .32);
+        oscillator.connect(gain).connect(audioContext.destination);
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + .34);
+      }
+
+      const soundButton = document.getElementById('sound');
+      soundButton.addEventListener('click', () => {
+        enabled = !enabled;
+        soundButton.setAttribute('aria-pressed', String(enabled));
+        soundButton.queryContent = enabled ? 'Sound on' : 'Enable sound';
+        soundButton.lastChild.textContent = enabled ? ' SOUND ON' : ' SOUND';
+        if (enabled) {
+          startDrone();
+          masterGain.gain.cancelScheduledValues(audioContext.currentTime);
+          masterGain.gain.linearRampToValueAtTime(.55, audioContext.currentTime + .8);
+          pulse(.12);
+        } else if (masterGain) {
+          masterGain.gain.cancelScheduledValues(audioContext.currentTime);
+          masterGain.gain.linearRampToValueAtTime(0, audioContext.currentTime + .5);
+        }
+      });
+
+      document.querySelectorAll('[data-ascend]').forEach(button => {
+        button.addEventListener('click', () => {
+          const portal = document.getElementById('ascension');
+          portal.classList.remove('ascending');
+          void portal.offsetWidth;
+          portal.classList.add('ascending');
+          portal.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+          pulse(.28);
+          setTimeout(() => portal.classList.remove('ascending'), 1400);
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

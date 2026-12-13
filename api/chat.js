@@ -1,7 +1,8 @@
 import { timingSafeEqual } from 'node:crypto';
+import Perplexity from '@perplexity-ai/perplexity_ai';
 
-const OPENROUTER_URL =
-  'https://openrouter.ai/api/v1/chat/completions';
+const MAX_SOURCES = 8;
+const WEB_SEARCH_MAX_STEPS = 3;
 
 const MAX_BODY_BYTES = 40_000;
 const MAX_MESSAGES = 17;
@@ -110,14 +111,49 @@ export function validateMessages(messages) {
   return cleanedMessages;
 }
 
+// Ссылки на источники из аннотаций ответа (url_citation).
+export function extractSources(response) {
+  const seen = new Set();
+  const sources = [];
+
+  for (const item of response?.output ?? []) {
+    if (item?.type !== 'message') continue;
+
+    for (const part of item.content ?? []) {
+      for (const note of part?.annotations ?? []) {
+        const url = note?.url;
+
+        if (
+          typeof url !== 'string' ||
+          !/^https?:\/\//i.test(url) ||
+          seen.has(url)
+        ) {
+          continue;
+        }
+
+        seen.add(url);
+        sources.push({
+          url,
+          title:
+            typeof note.title === 'string' ? note.title : url,
+        });
+
+        if (sources.length >= MAX_SOURCES) return sources;
+      }
+    }
+  }
+
+  return sources;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Vary', 'Origin');
 
   const {
-    OPENROUTER_API_KEY,
-    OPENROUTER_MODEL,
+    PERPLEXITY_API_KEY,
+    PERPLEXITY_MODEL,
     CHAT_ACCESS_TOKEN,
     ALLOWED_ORIGINS,
   } = process.env;
@@ -171,8 +207,8 @@ export default async function handler(req, res) {
 
   // Не допускаем работу при неполной конфигурации.
   if (
-    !OPENROUTER_API_KEY?.trim() ||
-    !OPENROUTER_MODEL?.trim() ||
+    !PERPLEXITY_API_KEY?.trim() ||
+    !PERPLEXITY_MODEL?.trim() ||
     !CHAT_ACCESS_TOKEN ||
     CHAT_ACCESS_TOKEN.length < 24 ||
     allowedOrigins.length === 0
@@ -215,6 +251,7 @@ export default async function handler(req, res) {
   }
 
   let messages;
+  let useWeb = false;
 
   try {
     let body = req.body;
@@ -245,6 +282,8 @@ export default async function handler(req, res) {
     }
 
     messages = validateMessages(body?.messages);
+    // Веб-поиск включается только явным флагом "web": true.
+    useWeb = body?.web === true;
   } catch {
     return res.status(400).json({
       error:
@@ -254,75 +293,36 @@ export default async function handler(req, res) {
   }
 
   try {
-    const upstream = await fetch(OPENROUTER_URL, {
-      method: 'POST',
-
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${OPENROUTER_API_KEY}`,
-      },
-
-      body: JSON.stringify({
-        model: OPENROUTER_MODEL,
-
-        messages: [
-          {
-            role: 'system',
-            content: INSTRUCTIONS,
-          },
-          ...messages,
-        ],
-
-        max_tokens: MAX_OUTPUT_TOKENS,
-        stream: false,
-      }),
-
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    // Ключ читается SDK из PERPLEXITY_API_KEY; повторы отключены,
+    // чтобы не превышать maxDuration функции.
+    const client = new Perplexity({
+      apiKey: PERPLEXITY_API_KEY,
+      maxRetries: 0,
+      timeout: REQUEST_TIMEOUT_MS,
     });
 
-    // Не передаём клиенту тело upstream-ошибки:
-    // оно может содержать внутренние сведения.
-    if (!upstream.ok) {
-      if (upstream.status === 429) {
-        res.setHeader('Retry-After', '30');
-
-        return res.status(429).json({
-          error:
-            'Достигнут лимит запросов или модель перегружена. ' +
-            'Попробуйте позднее.',
-        });
-      }
-
-      if (upstream.status === 402) {
-        return res.status(503).json({
-          error:
-            'Недостаточно API-кредитов или достигнут ' +
-            'лимит расходов. Проверьте настройки OpenRouter.',
-        });
-      }
-
-      return res.status(502).json({
-        error:
-          'ИИ временно недоступен. ' +
-          'Проверьте ключ, модель и настройки OpenRouter.',
-      });
-    }
-
-    const data = await upstream.json();
-
-    const choice = data.choices?.[0];
+    const response = await client.responses.create({
+      model: PERPLEXITY_MODEL.trim(),
+      instructions: INSTRUCTIONS,
+      input: messages,
+      max_output_tokens: MAX_OUTPUT_TOKENS,
+      ...(useWeb
+        ? {
+            tools: [{ type: 'web_search' }],
+            max_steps: WEB_SEARCH_MAX_STEPS,
+          }
+        : {}),
+    });
 
     const reply =
-      typeof choice?.message?.content === 'string'
-        ? choice.message.content.trim()
+      typeof response.output_text === 'string'
+        ? response.output_text.trim()
         : '';
 
-    // Некоторые ошибки могут находиться внутри JSON,
-    // даже если получен успешный HTTP-статус.
     if (
-      data.error ||
-      !reply ||
-      choice?.finish_reason === 'error'
+      response.error ||
+      response.status === 'failed' ||
+      !reply
     ) {
       return res.status(502).json({
         error:
@@ -333,12 +333,55 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       reply,
-      incomplete: choice.finish_reason === 'length',
+      incomplete: response.status === 'incomplete',
+      sources: useWeb ? extractSources(response) : [],
     });
   } catch (error) {
+    const status = error?.status;
+
+    // Не передаём клиенту тело upstream-ошибки:
+    // оно может содержать внутренние сведения.
+    if (status === 429) {
+      const retryAfter = Number(
+        error.headers?.get?.('retry-after')
+      );
+
+      res.setHeader(
+        'Retry-After',
+        String(
+          Number.isFinite(retryAfter) && retryAfter > 0
+            ? Math.ceil(retryAfter)
+            : 30
+        )
+      );
+
+      return res.status(429).json({
+        error:
+          'Достигнут лимит запросов или модель перегружена. ' +
+          'Попробуйте позднее.',
+      });
+    }
+
+    if (status === 402) {
+      return res.status(503).json({
+        error:
+          'Недостаточно API-кредитов или достигнут ' +
+          'лимит расходов. Проверьте баланс Perplexity API.',
+      });
+    }
+
+    if (status === 401 || status === 403) {
+      return res.status(502).json({
+        error:
+          'ИИ временно недоступен. ' +
+          'Проверьте ключ Perplexity API в настройках сервера.',
+      });
+    }
+
     const timedOut =
       error?.name === 'TimeoutError' ||
-      error?.name === 'AbortError';
+      error?.name === 'AbortError' ||
+      error?.name === 'APIConnectionTimeoutError';
 
     return res.status(timedOut ? 504 : 502).json({
       error: timedOut
